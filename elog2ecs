@@ -1,29 +1,45 @@
 #!/usr/bin/env -S jq -R -c -M --unbuffered -f
 # Each stdin line is TSV with these fields:
-# 0 ts | 1 level | 2 module | 3 pid | 4 tid | 5 errcode | 6 file | 7 line | 8 client_ip | 9 server | 10 message
+# 0 ts | 1 level | 2 module | 3 pid | 4 tid | 5 errcode | 6 file | 7 log_id | 8 client_ip:port | 9 server | 10 message
 #
 # Configure Apache httpd to use elog2ecs and log format in expected format
 # Notice: Fields must be prepended by - to not get dropped by apache when empty
 #ErrorLog "|/usr/local/bin/elog2ecs"
-#ErrorLogFormat "%{cuz}t\t%-l\t%-m\t%-P\t%-T\t%-E\t%-F\t%-L\t%-a\t%-v\t%-M"
+#ErrorLogFormat "%{usec_frac}t %{%z}t\t%-l\t%-m\t%-P\t%-T\t%-E\t%-F\t%-L\t%-a\t%-v\t%-M"
 
 def clean: strings | if . == "" or . == "-" then null else . end;
 def num: try (tonumber) catch null;
+# "2016-05-23 08:05:30.365134 +0000" -> "2016-05-23T08:05:30.365134+00:00"
+def iso8601: if type != "string" then null else . as $s
+  | (capture("^(?<d>\\S+) (?<t>\\S+) (?<zh>[+-][0-9]{2})(?<zm>[0-9]{2})$")
+     | "\(.d)T\(.t)\(.zh):\(.zm)") // $s end;
+# "event.c(3321)" -> {name: "event.c", line: 3321}
+def srcfile: if type != "string" then null else . as $s
+  | (capture("^(?<name>.+)\\((?<line>[0-9]+)\\)$") | .line |= tonumber) // {name: $s} end;
+# "127.0.0.1:48380" or "[::1]:48380" -> {ip: ..., port: ...}
+def ipport: if type != "string" then null else . as $s
+  | (capture("^\\[?(?<ip>.+?)\\]?:(?<port>[0-9]+)$") | .port |= tonumber) // {ip: $s} end;
+# "AH00128: File does not exist: /x" -> {code: "AH00128", msg: "File does not exist: /x"}
+def apmsg: if type != "string" then null else . as $s
+  | capture("^(?<code>AH[0-9]+): (?<msg>.*)$") // {msg: $s} end;
 
 split("\t") | map(clean) as $f |
+($f[6]|srcfile) as $src | ($f[8]|ipport) as $cli | ($f[10]|apmsg) as $m |
 {
-  "@timestamp": $f[0],
+  "@timestamp": ($f[0]|iso8601),
   "ecs.version": "8.11.0",
   "event.dataset": "apache.error",
   "log.level": $f[1],
   "log.logger": $f[2],
+  "log.origin.file.name": $src.name,
+  "log.origin.file.line": $src.line,
   "process.pid": ($f[3]|num),
   "process.thread.id": ($f[4]|num),
-  "error.code": ($f[10]|strings|split(":")[0]),
+  "error.code": $m.code,
   "error.message": $f[5],
-  "error.file": $f[6],
   "error.id": $f[7],
-  "client.ip": $f[8],
+  "client.ip": $cli.ip,
+  "client.port": $cli.port,
   "server.address": $f[9],
-  "message": ($f[10]|strings|split(": ")[-1])
+  "message": $m.msg
 } | del(.. | nulls)

@@ -15,33 +15,35 @@ Mount a directory with static files to `/htdocs` to replace the placeholder cont
 Example output (pretty printed):
 ```JSON
 {
-  "@timestamp": "2016-05-23 08:05:30.365134 +0000",
+  "@timestamp": "2016-05-23T08:05:30.365134+00:00",
   "ecs.version": "8.11.0",
   "event.dataset": "apache.error",
   "log.level": "notice",
   "log.logger": "mpm_event",
+  "log.origin.file.name": "event.c",
+  "log.origin.file.line": 3321,
   "process.pid": 1,
   "process.thread.id": 140609060379616,
   "error.code": "AH00489",
-  "error.file": "event.c(3321)",
   "server.address": "box",
   "message": "Apache/2.4.65 (Unix) configured -- resuming normal operations"
 }
 {
-  "@timestamp": "2016-05-23 08:05:30.365215 +0000",
+  "@timestamp": "2016-05-23T08:05:30.365215+00:00",
   "ecs.version": "8.11.0",
   "event.dataset": "apache.error",
   "log.level": "notice",
   "log.logger": "core",
+  "log.origin.file.name": "log.c",
+  "log.origin.file.line": 1598,
   "process.pid": 1,
   "process.thread.id": 140609060379616,
   "error.code": "AH00094",
-  "error.file": "log.c(1598)",
   "server.address": "box",
   "message": "Command line: 'httpd -D FOREGROUND -f /etc/apache2/httpd.conf'"
 }
 {
-  "@timestamp": "2016-05-23 08:05:34.315929 +0000",
+  "@timestamp": "2016-05-23T08:05:34.315929+00:00",
   "ecs.version": "8.11.0",
   "event.dataset": "apache.access",
   "http.request.method": "GET",
@@ -53,7 +55,7 @@ Example output (pretty printed):
   "http.response.status_code": 200,
   "http.request.bytes": 78,
   "http.response.bytes": 282,
-  "user_agent.original":"evil \\\\\\\"hax"
+  "user_agent.original": "evil \\\\\\\"hax"
 }
 ```
 
