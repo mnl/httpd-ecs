@@ -1,5 +1,5 @@
 # httpd-ecs
-Container image of [Apache HTTPD](https://httpd.apache.org/docs/2.4/) with minimal config for static hosting and logging in [elastic common schema](https://www.elastic.co/guide/en/ecs/8.11/ecs-field-reference.html).
+Container image of [Apache HTTPD](https://httpd.apache.org/docs/2.4/) with minimal config for static hosting and logging in [elastic common schema](https://www.elastic.co/docs/reference/ecs/ecs-field-reference) version [9.6.0](https://github.com/elastic/ecs/tree/v9.6.0).
 
 ## Usage:
 Run in forground to inspect operation:
@@ -16,7 +16,7 @@ Example output (pretty printed):
 ```JSON
 {
   "@timestamp": "2016-05-23T08:05:30.365134+00:00",
-  "ecs.version": "8.11.0",
+  "ecs.version": "9.6.0",
   "event.dataset": "apache.error",
   "log.level": "notice",
   "log.logger": "mpm_event",
@@ -30,7 +30,7 @@ Example output (pretty printed):
 }
 {
   "@timestamp": "2016-05-23T08:05:30.365215+00:00",
-  "ecs.version": "8.11.0",
+  "ecs.version": "9.6.0",
   "event.dataset": "apache.error",
   "log.level": "notice",
   "log.logger": "core",
@@ -44,7 +44,7 @@ Example output (pretty printed):
 }
 {
   "@timestamp": "2016-05-23T08:05:34.315929+00:00",
-  "ecs.version": "8.11.0",
+  "ecs.version": "9.6.0",
   "event.dataset": "apache.access",
   "http.request.method": "GET",
   "url.path": "/index.html",

@@ -18,7 +18,7 @@ def iso8601: if type != "string" then null else . as $s
 split("\t") | map(clean) as $f |
 {
   "@timestamp": ($f[0]|iso8601),
-  "ecs.version": "8.11.0",
+  "ecs.version": "9.6.0",
   "event.dataset": "apache.access",
   "http.request.method": $f[1],
   "url.path": $f[2],

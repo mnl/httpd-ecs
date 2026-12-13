@@ -27,7 +27,7 @@ split("\t") | map(clean) as $f |
 ($f[6]|srcfile) as $src | ($f[8]|ipport) as $cli | ($f[10]|apmsg) as $m |
 {
   "@timestamp": ($f[0]|iso8601),
-  "ecs.version": "8.11.0",
+  "ecs.version": "9.6.0",
   "event.dataset": "apache.error",
   "log.level": $f[1],
   "log.logger": $f[2],
